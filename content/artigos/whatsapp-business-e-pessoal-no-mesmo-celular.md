@@ -18,7 +18,7 @@ Você recebe um pedido de orçamento no meio de uma conversa com sua irmã. Resp
 
 Vamos por partes, com calma. Dá para separar, e na maioria dos casos dá para fazer sem perder nada, se você seguir uma ordem.
 
-## Dá para ter os dois no mesmo celular?
+## WhatsApp Business e pessoal no mesmo celular: dá para ter os dois?
 
 Dá, com uma condição: **cada aplicativo precisa de um número diferente**. O mesmo número não roda nos dois ao mesmo tempo. A própria página do WhatsApp Business na loja de aplicativos diz isso: são dois números, um para as conversas pessoais e outro para as do negócio.
 
