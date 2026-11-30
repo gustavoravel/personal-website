@@ -34,10 +34,6 @@ Não escreva só da trilha A. WhatsApp é a porta de entrada, não o assunto.
 
 ## Trilha A — Ferramentas do dia a dia
 
-- [ ] WhatsApp pessoal e comercial no mesmo celular: como separar — termo principal: `whatsapp business e pessoal no mesmo celular`
-      Ângulo: o medo concreto de perder as conversas ou o número ao trocar de
-      aplicativo. Explicar o que acontece de verdade com o histórico.
-
 - [ ] Confirmação de agendamento por e-mail: como reduzir falta sem pagar por mensagem — termo principal: `confirmação de agendamento por e-mail`
       Ângulo: o caminho honesto para reduzir falta. Atenção à regra: o convite
       entra na agenda do cliente e a confirmação sai por e-mail — **nada de
@@ -83,6 +79,7 @@ pagamento, e das tarefas repetitivas que dá para tirar da mão do dono.
 - [x] O que perguntar antes de mandar orçamento: 4 perguntas que evitam o "vou pensar" (Trilha B) — `/blog/o-que-perguntar-antes-de-mandar-orcamento`
 - [x] Mensagem de ausência no WhatsApp Business: o que escrever para não parecer robô (Trilha A) — `/blog/mensagem-de-ausencia-whatsapp-business`
 - [x] Onde o cliente desiste entre o orçamento e o fechamento (Trilha B) — `/blog/por-que-cliente-nao-fecha-orcamento`
+- [x] WhatsApp pessoal e comercial no mesmo celular: como separar (Trilha A) — `/blog/whatsapp-business-e-pessoal-no-mesmo-celular`
 
 ---
 
