@@ -46,10 +46,6 @@ Não escreva só da trilha A. WhatsApp é a porta de entrada, não o assunto.
 Esta trilha fala do caminho que o cliente percorre do primeiro "oi" até o
 pagamento, e das tarefas repetitivas que dá para tirar da mão do dono.
 
-- [ ] Como retomar contato com cliente que sumiu (sem parecer insistente) — termo principal: `como retomar contato com cliente antigo`
-      Ângulo: o medo de incomodar é o que trava. Dar o texto e o intervalo,
-      e mostrar que tratar isso como rotina tira o peso da decisão.
-
 - [ ] Quais tarefas do seu atendimento dá para automatizar (e quais não) — termo principal: `como automatizar tarefas repetitivas no negócio`
       Ângulo: artigo honesto, que diz o que **não** vale automatizar. É o que
       constrói confiança com quem já se decepcionou antes.
@@ -80,6 +76,7 @@ pagamento, e das tarefas repetitivas que dá para tirar da mão do dono.
 - [x] Mensagem de ausência no WhatsApp Business: o que escrever para não parecer robô (Trilha A) — `/blog/mensagem-de-ausencia-whatsapp-business`
 - [x] Onde o cliente desiste entre o orçamento e o fechamento (Trilha B) — `/blog/por-que-cliente-nao-fecha-orcamento`
 - [x] WhatsApp pessoal e comercial no mesmo celular: como separar (Trilha A) — `/blog/whatsapp-business-e-pessoal-no-mesmo-celular`
+- [x] Como retomar contato com cliente antigo sem parecer insistente (Trilha B) — `/blog/como-retomar-contato-com-cliente-antigo`
 
 ---
 
