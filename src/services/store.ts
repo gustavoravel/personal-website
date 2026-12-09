@@ -1,5 +1,5 @@
 import { Plan, CaseStudy, DiagnosticQuestion, BlogPost, EntryOffer, FAQItem, Lead, SiteSettings } from '../types';
-import { supabase, isSupabaseConfigured } from '../lib/supabase';
+import { getSupabase, isSupabaseConfigured } from '../lib/supabase';
 
 /**
  * Tiers e preços.
@@ -282,6 +282,11 @@ const STORAGE_KEYS = {
   LEADS: 'gr_leads_v3'
 };
 
+/** Veio de `content/artigos/*.md` (ver `postFromMarkdown`). */
+export function isRepositoryPost(post: BlogPost): boolean {
+  return post.id.startsWith('md-');
+}
+
 export class AppStore {
   // Plans — mesmos dados da seção Preços (#planos) na landing
   static getPlans(): Plan[] {
@@ -314,12 +319,14 @@ export class AppStore {
 
   static savePlans(plans: Plan[]): void {
     localStorage.setItem(STORAGE_KEYS.PLANS, JSON.stringify(plans));
-    const client = supabase;
-    if (isSupabaseConfigured && client) {
-      plans.forEach(async (p) => {
-        await client.from('plans').upsert(p);
-      });
-    }
+
+    // O cliente do Supabase agora chega por `import()`, então a sincronia
+    // remota virou assíncrona. O localStorage acima já garantiu o dado, então
+    // esta parte pode acontecer depois sem travar a interface.
+    void getSupabase().then((client) => {
+      if (!client) return;
+      void client.from('plans').upsert(plans);
+    });
   }
 
   // Entry offer (bloco verde no topo da seção Preços)
@@ -366,18 +373,59 @@ export class AppStore {
     }
   }
 
-  static savePosts(posts: BlogPost[]): void {
+  /**
+   * Grava a lista no navegador e envia ao Supabase.
+   *
+   * `changed` = os artigos que você acabou de mexer. Eles sempre sobem. Os
+   * demais escritos no painel também sobem (cobre rascunho que ficou preso
+   * offline), mas os que vieram de `content/artigos/*.md` (id `md-...`) só
+   * sobem quando editados: copiar todos para o banco a cada salvamento faria
+   * o banco — que manda no build — congelar a versão do repositório, e
+   * qualquer correção feita depois no `.md` passaria a ser ignorada.
+   */
+  static savePosts(posts: BlogPost[], changed: BlogPost[] = []): void {
     localStorage.setItem(STORAGE_KEYS.POSTS, JSON.stringify(posts));
 
-    const client = supabase;
-    if (!isSupabaseConfigured || !client) return;
+    const changedIds = new Set(changed.map((post) => post.id));
+    const toUpsert = posts.filter(
+      (post) => changedIds.has(post.id) || !isRepositoryPost(post)
+    );
+    if (toUpsert.length === 0) return;
 
-    void client
-      .from('blog_posts')
-      .upsert(posts.map(postToRow))
-      .then(({ error }) => {
-        if (error) console.error('Não foi possível sincronizar os artigos:', error.message);
-      });
+    void getSupabase().then((client) => {
+      if (!client) return;
+
+      void client
+        .from('blog_posts')
+        .upsert(toUpsert.map(postToRow))
+        .then(({ error }) => {
+          if (error) console.error('Não foi possível sincronizar os artigos:', error.message);
+        });
+    });
+  }
+
+  /**
+   * Apaga do banco. Sem isto o artigo excluído no painel voltava na próxima
+   * abertura, porque `fetchPosts` funde o que está no Supabase.
+   */
+  static async deletePostRemote(id: string): Promise<void> {
+    const client = await getSupabase();
+    if (!client) return;
+    const { error } = await client.from('blog_posts').delete().eq('id', id);
+    if (error) console.error('Não foi possível excluir o artigo no banco:', error.message);
+  }
+
+  /** Artigos publicados no build (inclui os de `content/artigos/*.md`). */
+  static async fetchBuildPosts(): Promise<BlogPost[]> {
+    try {
+      const response = await fetch('/blog-data.json', { cache: 'no-cache' });
+      if (!response.ok) return [];
+      const payload = await response.json();
+      return Array.isArray(payload?.posts) ? payload.posts.map(normalizeStoredPost) : [];
+    } catch {
+      // Em desenvolvimento o arquivo pode não existir ainda.
+      return [];
+    }
   }
 
   /**
@@ -396,18 +444,7 @@ export class AppStore {
   static async fetchPublishedPosts(): Promise<BlogPost[]> {
     const authored = AppStore.getPosts();
 
-    let fromBuild: BlogPost[] = [];
-    try {
-      const response = await fetch('/blog-data.json', { cache: 'no-cache' });
-      if (response.ok) {
-        const payload = await response.json();
-        if (Array.isArray(payload?.posts)) {
-          fromBuild = payload.posts.map(normalizeStoredPost);
-        }
-      }
-    } catch {
-      // Em desenvolvimento o arquivo pode não existir ainda. Segue com o local.
-    }
+    const fromBuild = await AppStore.fetchBuildPosts();
 
     const merged = new Map<string, BlogPost>();
     authored.forEach((post) => merged.set(post.slug, post));
@@ -434,8 +471,8 @@ export class AppStore {
    * Em caso de conflito no mesmo id, vence a versão editada por último.
    */
   static async fetchPosts(): Promise<BlogPost[] | null> {
-    const client = supabase;
-    if (!isSupabaseConfigured || !client) return null;
+    const client = await getSupabase();
+    if (!client) return null;
 
     const { data, error } = await client
       .from('blog_posts')
@@ -447,13 +484,27 @@ export class AppStore {
     const local = AppStore.getPosts();
     const merged = new Map<string, BlogPost>();
 
-    local.forEach((post) => merged.set(post.id, post));
+    // Cópia local de artigo do repositório fica de fora: a versão editada
+    // está no banco, e a não editada vem fresca do build logo abaixo. Manter
+    // a cópia local esconderia correções feitas depois no `.md`.
+    local
+      .filter((post) => !isRepositoryPost(post))
+      .forEach((post) => merged.set(post.id, post));
 
     data.map(rowToPost).forEach((remote) => {
       const current = merged.get(remote.id);
       const remoteIsNewer =
         !current || (remote.updatedAt || '') >= (current.updatedAt || '');
       if (remoteIsNewer) merged.set(remote.id, remote);
+    });
+
+    // Artigos que só existem no repositório (escritos pela automação e
+    // publicados por merge). Sem isto eles estavam no ar mas não apareciam
+    // no painel, e portanto não dava para editá-los. A comparação é por
+    // slug: o mesmo artigo já editado aqui vive no banco com o mesmo slug.
+    const knownSlugs = new Set(Array.from(merged.values()).map((post) => post.slug));
+    (await AppStore.fetchBuildPosts()).forEach((post) => {
+      if (!knownSlugs.has(post.slug)) merged.set(post.id, post);
     });
 
     const posts = Array.from(merged.values()).sort((a, b) =>
@@ -472,10 +523,11 @@ export class AppStore {
 
   static saveSettings(settings: SiteSettings): void {
     localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(settings));
-    const client = supabase;
-    if (isSupabaseConfigured && client) {
-      client.from('site_settings').upsert({ id: 'global', ...settings });
-    }
+
+    void getSupabase().then((client) => {
+      if (!client) return;
+      void client.from('site_settings').upsert({ id: 'global', ...settings });
+    });
   }
 
   // Leads
@@ -504,8 +556,10 @@ export class AppStore {
     const updated = [newLead, ...this.getLeads()];
     localStorage.setItem(STORAGE_KEYS.LEADS, JSON.stringify(updated));
 
-    const client = supabase;
-    if (!isSupabaseConfigured || !client) {
+    // Aqui vale esperar o download da biblioteca: é o envio do formulário,
+    // o visitante está vendo "Enviando..." e o lead não pode ser perdido.
+    const client = await getSupabase();
+    if (!client) {
       return { lead: newLead, savedRemotely: false };
     }
 
@@ -543,10 +597,10 @@ export class AppStore {
     const leads = this.getLeads().map((l) => (l.id === id ? { ...l, status } : l));
     localStorage.setItem(STORAGE_KEYS.LEADS, JSON.stringify(leads));
 
-    const client = supabase;
-    if (isSupabaseConfigured && client) {
-      client.from('leads').update({ status }).eq('id', id);
-    }
+    void getSupabase().then((client) => {
+      if (!client) return;
+      void client.from('leads').update({ status }).eq('id', id);
+    });
   }
 }
 

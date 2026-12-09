@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import type { User } from '@supabase/supabase-js';
 import { Plan, BlogPost, Lead, SiteSettings, EntryOffer } from '../../types';
-import { AppStore } from '../../services/store';
+import { AppStore, isRepositoryPost } from '../../services/store';
 import {
   getCurrentUser,
   isSupabaseConfigured,
@@ -48,6 +48,13 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
   // Blog editing state
   const [blogList, setBlogList] = useState<BlogPost[]>(posts);
+
+  // A lista do banco e do repositório chega DEPOIS que o painel monta (o
+  // painel é carregado sob demanda). Sem acompanhar a prop, `blogList` ficava
+  // presa à primeira versão e os artigos que chegavam depois nunca apareciam.
+  useEffect(() => {
+    setBlogList(posts);
+  }, [posts]);
   /** `null` = editor fechado. `{ post: null }` = artigo novo. */
   const [editingPost, setEditingPost] = useState<{ post: BlogPost | null } | null>(null);
 
@@ -128,7 +135,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       : [saved, ...blogList];
 
     setBlogList(updated);
-    AppStore.savePosts(updated);
+    AppStore.savePosts(updated, [saved]);
     onUpdatePosts(updated);
     setEditingPost(null);
   };
@@ -142,7 +149,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
    * WhatsApp mostra a prévia da home.
    */
   const handleExportPostsJson = () => {
-    const blob = new Blob([JSON.stringify(blogList, null, 2)], {
+    // Artigos de `content/artigos/*.md` ficam de fora: o arquivo deles já
+    // está no repositório, e uma cópia aqui só criaria uma segunda fonte.
+    const authored = blogList.filter((post) => !isRepositoryPost(post));
+    const blob = new Blob([JSON.stringify(authored, null, 2)], {
       type: 'application/json;charset=utf-8',
     });
     const url = URL.createObjectURL(blob);
@@ -154,9 +164,35 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   };
 
   const handleDeletePost = (id: string) => {
+    const post = blogList.find((p) => p.id === id);
+    if (!post) return;
+
+    // Artigo do repositório não some apagando do banco: o `.md` continua lá e
+    // ele voltaria no próximo build. O que funciona é tirar do ar — o banco
+    // manda no build, então a versão "rascunho" daqui vence a do arquivo.
+    if (isRepositoryPost(post)) {
+      const ok = window.confirm(
+        'Este artigo veio da automação (arquivo em content/artigos). ' +
+          'Ele não pode ser apagado daqui, mas pode sair do ar. Tirar do ar?'
+      );
+      if (!ok) return;
+      const unpublished: BlogPost = {
+        ...post,
+        isPublished: false,
+        updatedAt: new Date().toISOString(),
+      };
+      const updated = blogList.map((p) => (p.id === id ? unpublished : p));
+      setBlogList(updated);
+      AppStore.savePosts(updated, [unpublished]);
+      onUpdatePosts(updated);
+      return;
+    }
+
+    if (!window.confirm(`Excluir "${post.title}"? Não dá para desfazer.`)) return;
     const updated = blogList.filter((p) => p.id !== id);
     setBlogList(updated);
     AppStore.savePosts(updated);
+    void AppStore.deletePostRemote(id);
     onUpdatePosts(updated);
   };
 
@@ -432,6 +468,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                         >
                           {post.isPublished ? 'publicado' : 'rascunho'}
                         </span>
+                        {isRepositoryPost(post) && (
+                          <span
+                            className="rounded bg-sky-500/20 px-2 py-0.5 text-sky-300"
+                            title="Escrito pela automação (content/artigos). Editar aqui salva no banco, que passa a valer no próximo deploy."
+                          >
+                            automação
+                          </span>
+                        )}
                         {post.seo?.noindex && (
                           <span className="rounded bg-white/10 px-2 py-0.5 text-on-surface-variant">
                             fora da busca
