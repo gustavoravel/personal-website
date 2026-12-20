@@ -1,8 +1,8 @@
 /**
  * Consentimento para medição de acesso (LGPD).
  *
- * O Google Analytics grava cookie no navegador do visitante e envia dados para
- * um terceiro. A LGPD exige base legal para isso, e consentimento é a base que
+ * O Google Analytics e o Pixel da Meta gravam cookie no navegador do visitante
+ * e enviam dados para terceiros. A LGPD exige base legal para isso, e consentimento é a base que
  * não depende de interpretação. Então a regra aqui é simples: **nada é
  * carregado antes do "aceitar"**.
  *
@@ -13,7 +13,12 @@
  * cookie é uma volta desnecessária.
  */
 
-const STORAGE_KEY = 'gr_consentimento_medicao_v1';
+/**
+ * v2: entrou o Pixel da Meta, que serve para anúncio. Quem aceitou a v1
+ * autorizou só o Google Analytics, então o aviso volta a aparecer — como a
+ * política de privacidade promete. Suba a versão a cada ferramenta nova.
+ */
+const STORAGE_KEY = 'gr_consentimento_medicao_v2';
 
 export type ConsentState = 'aceito' | 'recusado' | 'pendente';
 
@@ -52,7 +57,7 @@ function notificar(state: ConsentState): void {
 }
 
 /**
- * Apaga os cookies que o Google Analytics deixou.
+ * Apaga os cookies que o Google Analytics e o Pixel da Meta deixaram.
  *
  * Necessário para o caso de quem aceitou e depois recusou: sem isto o `_ga`
  * continuaria no navegador, e "recusar" não teria efeito prático nenhum.
@@ -65,7 +70,7 @@ export function limparCookiesDeMedicao(): void {
 
   document.cookie.split(';').forEach((entrada) => {
     const nome = entrada.split('=')[0]?.trim();
-    if (!nome || !/^(_ga|_gid|_gat|_gcl)/.test(nome)) return;
+    if (!nome || !/^(_ga|_gid|_gat|_gcl|_fbp|_fbc)/.test(nome)) return;
 
     [dominio, `.${dominio}`, dominioRaiz, `.${dominioRaiz}`, ''].forEach((escopo) => {
       document.cookie =
