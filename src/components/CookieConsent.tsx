@@ -47,11 +47,12 @@ export const CookieConsent: React.FC<CookieConsentProps> = ({ onOpenPrivacy }) =
           <Cookie className="mt-0.5 h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
           <div className="space-y-3">
             <h2 id="consent-titulo" className="text-base font-bold text-on-surface">
-              Posso contar quantas pessoas visitam o site?
+              Posso registrar a sua visita ao site?
             </h2>
             <p className="text-sm leading-relaxed text-on-surface-variant">
-              Uso o Google Analytics só para saber quantas pessoas entram e quais páginas elas
-              leem. Não serve para te identificar, e nada é usado para te mostrar anúncio.{' '}
+              Uso o Google Analytics para saber quantas pessoas entram e quais páginas elas leem.
+              Uso também uma ferramenta do Facebook e do Instagram (Pixel da Meta), que avisa a
+              eles que você passou por aqui. Com isso, você pode ver anúncios meus por lá.{' '}
               <button
                 type="button"
                 onClick={onOpenPrivacy}
@@ -71,7 +72,7 @@ export const CookieConsent: React.FC<CookieConsentProps> = ({ onOpenPrivacy }) =
                 onClick={() => responder('aceito')}
                 className="rounded-xl bg-primary px-5 py-3 text-sm font-bold text-on-primary transition-transform hover:scale-[1.02]"
               >
-                Pode contar
+                Pode registrar
               </button>
               <button
                 type="button"

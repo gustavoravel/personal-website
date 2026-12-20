@@ -31,6 +31,7 @@ import { LegalPage } from './components/legal/LegalPage';
 import { applyHead, homeHead } from './lib/seo';
 import { navigate, normalizeLegacyHash, routeFromLocation, type Route } from './lib/router';
 import { initAnalytics, trackPageView } from './lib/analytics';
+import { initMetaPixel, trackMetaPageView } from './lib/metaPixel';
 import { getConsent, onConsentChange } from './lib/consent';
 import { CookieConsent } from './components/CookieConsent';
 import { NotFoundPage } from './components/NotFoundPage';
@@ -130,22 +131,26 @@ export function App() {
     return () => window.removeEventListener('popstate', onPopState);
   }, []);
 
-  // Analytics: uma inicialização por carregamento e um pageview por rota.
-  // Numa SPA a troca de rota não recarrega a página, então o GA só enxerga a
+  // Analytics e Pixel da Meta: uma inicialização por carregamento e um pageview por rota.
+  // Numa SPA a troca de rota não recarrega a página, então eles só enxergam a
   // navegação se formos nós a avisar.
   useEffect(() => {
     initAnalytics();
+    initMetaPixel();
     setConsentimentoPendente(getConsent() === 'pendente');
     // Reavalia no clique do banner: aceitar passa a medir na hora, e recusar
     // depois de ter aceito desliga o envio e limpa os cookies.
     return onConsentChange(() => {
       initAnalytics();
+      initMetaPixel();
       setConsentimentoPendente(false);
     });
   }, []);
 
   useEffect(() => {
-    trackPageView(window.location.pathname + window.location.search + window.location.hash, document.title);
+    const path = window.location.pathname + window.location.search + window.location.hash;
+    trackPageView(path, document.title);
+    trackMetaPageView(path);
   }, [route]);
 
   /** A home tem as meta tags do index.html; ao voltar do blog, restaura-as. */

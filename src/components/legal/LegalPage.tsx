@@ -60,7 +60,7 @@ const privacyBlocks = (settings: SiteSettings): Block[] => [
       'Uso os seus dados exclusivamente para responder o seu contato, preparar o diagnóstico que você pediu e enviar a proposta correspondente.'
     ],
     bullets: [
-      'Não vendo, não alugo e não compartilho os seus dados com terceiros para fins de publicidade',
+      'Não vendo, não alugo e não compartilho com terceiros, para fins de publicidade, os dados que você me envia pelos formulários',
       'Não te inscrevo em lista de e-mails sem você pedir',
       'Não uso os seus dados para tomar decisão automatizada sobre você'
     ]
@@ -92,14 +92,14 @@ const privacyBlocks = (settings: SiteSettings): Block[] => [
     ]
   },
   {
-    heading: '7. Cookies e medição de acesso',
+    heading: '7. Cookies, medição de acesso e anúncios',
     paragraphs: [
-      'Este site não usa cookies de publicidade e não te segue por outros sites. Nada aqui serve para te mostrar anúncio.',
-      'Eu meço quantas pessoas visitam o site e quais páginas elas leem, usando o Google Analytics. Isso só acontece se você autorizar no aviso que aparece na primeira visita. Se você recusar, ou não responder, nada é carregado e nenhum dado é enviado.',
+      'Este site usa duas ferramentas: o Google Analytics, para eu saber quantas pessoas visitam o site e quais páginas elas leem, e o Pixel da Meta, empresa dona do Facebook e do Instagram, para medir e direcionar os meus anúncios nessas redes. As duas só funcionam se você autorizar no aviso que aparece na primeira visita. Se você recusar, ou não responder, nada é carregado e nenhum dado é enviado.',
       'Quando você autoriza, o Google Analytics grava cookies no seu navegador e recebe o endereço de páginas visitadas, tempo de visita, tipo de aparelho, navegador e região aproximada. O seu endereço de internet (IP) é encurtado antes de ser processado, de propósito, para não servir para te identificar. Eu não envio para lá o seu nome, e-mail ou telefone, e não consigo saber quem é você individualmente nesses relatórios.',
-      'Para mudar de ideia depois, limpe os dados do site no seu navegador: o aviso aparece de novo e você pode responder diferente. Ao recusar, os cookies de medição que estiverem gravados são apagados.',
+      'Quando você autoriza, o Pixel da Meta também grava cookies no seu navegador e informa à Meta quais páginas deste site você visitou, junto com dados técnicos como o seu endereço de internet (IP), tipo de aparelho e navegador. A Meta pode ligar essa visita à sua conta do Facebook ou do Instagram, e por isso você pode ver anúncios meus por lá. Eu não envio para a Meta o que você digita nos formulários, e não recebo dela o nome de quem visitou o site.',
+      'Para mudar de ideia depois, limpe os dados do site no seu navegador: o aviso aparece de novo e você pode responder diferente. Ao recusar, os cookies dessas ferramentas que estiverem gravados neste site são apagados.',
       'Além disso, o site guarda no seu próprio navegador algumas preferências e uma cópia do que você digita nos formulários, para você não perder o que escreveu. Essa informação fica no seu aparelho e não é enviada para mim por esse mecanismo.',
-      'Se um dia eu trocar ou acrescentar alguma ferramenta de medição, este texto é atualizado e o aviso de autorização volta a aparecer.'
+      'Se um dia eu trocar ou acrescentar alguma dessas ferramentas, este texto é atualizado e o aviso de autorização volta a aparecer.'
     ]
   },
   {
