@@ -45,10 +45,6 @@ Não escreva só da trilha A. WhatsApp é a porta de entrada, não o assunto.
 Esta trilha fala do caminho que o cliente percorre do primeiro "oi" até o
 pagamento, e das tarefas repetitivas que dá para tirar da mão do dono.
 
-- [ ] Quais tarefas do seu atendimento dá para automatizar (e quais não) — termo principal: `como automatizar tarefas repetitivas no negócio`
-      Ângulo: artigo honesto, que diz o que **não** vale automatizar. É o que
-      constrói confiança com quem já se decepcionou antes.
-
 - [ ] Como saber quantos clientes você está perdendo por demora na resposta — termo principal: `perder cliente por demora na resposta`
       Ângulo: fazer a conta junto com o leitor, sem número inventado — ele
       preenche com a realidade dele.
@@ -78,6 +74,7 @@ pagamento, e das tarefas repetitivas que dá para tirar da mão do dono.
 - [x] WhatsApp pessoal e comercial no mesmo celular: como separar (Trilha A) — `/blog/whatsapp-business-e-pessoal-no-mesmo-celular`
 - [x] Como retomar contato com cliente antigo sem parecer insistente (Trilha B) — `/blog/como-retomar-contato-com-cliente-antigo`
 - [x] Confirmação de agendamento por e-mail: como reduzir falta sem pagar por mensagem (Trilha A) — `/blog/confirmacao-de-agendamento-por-email`
+- [x] Como automatizar tarefas repetitivas no negócio (e o que deixar na sua mão) (Trilha B) — `/blog/como-automatizar-tarefas-repetitivas-no-negocio`
 
 ---
 
