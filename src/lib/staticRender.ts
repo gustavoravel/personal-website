@@ -1,3 +1,5 @@
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
 import type { BlogPost } from '../types';
 import type { Block } from '../types.blocks';
 import {
@@ -9,8 +11,11 @@ import {
 } from './blocks';
 import { escapeHtml, inlineToHtml, sanitizeHref, sanitizeSrc } from './markdown';
 import { formatDate, postBlocks, publishedPosts, relatedPosts } from './post';
+import { DentistasPage } from '../components/DentistasPage';
+import { INITIAL_SETTINGS } from '../services/store';
 import {
   blogListHead,
+  dentistasHead,
   metaDescriptionFor,
   postHead,
   postUrl,
@@ -320,6 +325,18 @@ export function buildStaticPages(posts: BlogPost[]): StaticPage[] {
       body: renderBlogListBody(live),
       url: `${SITE_URL}/blog`,
       lastmod: (live[0]?.updatedAt || live[0]?.publishedAt || new Date().toISOString()).slice(0, 10),
+      priority: '0.8',
+    },
+    {
+      // Destino dos anúncios. Sai do próprio componente React, para o texto
+      // não existir em dois lugares.
+      path: 'dentistas/index.html',
+      head: renderHead(dentistasHead()),
+      body: renderToStaticMarkup(
+        createElement(DentistasPage, { settings: INITIAL_SETTINGS, onOpenPrivacy: () => {} })
+      ),
+      url: `${SITE_URL}/dentistas`,
+      lastmod: new Date().toISOString().slice(0, 10),
       priority: '0.8',
     },
   ];

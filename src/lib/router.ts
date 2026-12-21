@@ -14,6 +14,7 @@ export type Route =
   | { name: 'naoencontrado' }
   | { name: 'blog' }
   | { name: 'post'; slug: string }
+  | { name: 'dentistas' }
   | { name: 'privacidade' }
   | { name: 'termos' }
   | { name: 'admin' };
@@ -39,6 +40,8 @@ export function routeToPath(route: Route): string {
       return '/blog';
     case 'post':
       return `/blog/${route.slug}`;
+    case 'dentistas':
+      return '/dentistas';
     case 'privacidade':
       return '/privacidade';
     case 'termos':
@@ -57,6 +60,7 @@ export function routeFromLocation(): Route {
 
   if (path === '/blog') return { name: 'blog' };
   if (path === '/admin') return { name: 'admin' };
+  if (path === '/dentistas') return { name: 'dentistas' };
   if (path === '/privacidade') return { name: 'privacidade' };
   if (path === '/termos') return { name: 'termos' };
 

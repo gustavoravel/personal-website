@@ -47,7 +47,13 @@ function stripHomeHead(html) {
 function buildPageHtml(shell, page) {
   const withoutHomeHead = stripHomeHead(shell);
 
-  const html = withoutHomeHead.replace('</head>', `  ${page.head}\n  </head>`);
+  let html = withoutHomeHead.replace('</head>', `  ${page.head}\n  </head>`);
+
+  // O <noscript> do index.html repete a oferta da home, com prazo de entrega.
+  // A página de anúncio não promete prazo, e o texto dela já vem no HTML.
+  if (page.path === 'dentistas/index.html') {
+    html = html.replace(/<noscript>[\s\S]*?<\/noscript>/i, '');
+  }
 
   // O conteúdo entra dentro de #root: o React substitui na hidratação, mas
   // quem não executa JavaScript (robô de prévia, leitor sem JS) já lê o artigo.

@@ -359,6 +359,18 @@ export function blogListHead(posts: BlogPost[]): HeadConfig {
   };
 }
 
+/** Head de /dentistas, a página de destino dos anúncios da Meta. */
+export function dentistasHead(): HeadConfig {
+  return {
+    title: 'WhatsApp e agenda para dentistas | Gustavo Ravel',
+    description:
+      'O preço é respondido na hora e o paciente marca sozinho por um link. Eu configuro tudo no WhatsApp que o seu consultório já usa.',
+    canonical: `${SITE_URL}/dentistas`,
+    image: DEFAULT_OG_IMAGE,
+    type: 'website',
+  };
+}
+
 /** Head da home — restaura o que o index.html declara ao voltar da leitura. */
 export function homeHead(settings: SiteSettings): HeadConfig {
   return {

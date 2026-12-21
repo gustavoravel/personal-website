@@ -34,6 +34,7 @@ import { initAnalytics, trackPageView } from './lib/analytics';
 import { initMetaPixel, trackMetaPageView } from './lib/metaPixel';
 import { getConsent, onConsentChange } from './lib/consent';
 import { CookieConsent } from './components/CookieConsent';
+import { DentistasPage } from './components/DentistasPage';
 import { NotFoundPage } from './components/NotFoundPage';
 import {
   INITIAL_CASE_STUDIES,
@@ -190,16 +191,20 @@ export function App() {
   };
 
   const isLegalView = route.name === 'privacidade' || route.name === 'termos';
+  /** Página de anúncio: tem cabeçalho, rodapé e botão próprios (ver DentistasPage). */
+  const isAdPage = route.name === 'dentistas';
   const isBlogView = route.name === 'blog' || route.name === 'post';
 
   return (
     <div className="min-h-screen bg-background text-on-background selection:bg-primary-container selection:text-on-primary-container flex flex-col">
-      <Navbar
-        setCurrentView={goToView}
-        settings={settings}
-        onStartDiagnostic={scrollToDiagnostic}
-        hasPublishedPosts={sitePosts.some((post) => post.isPublished)}
-      />
+      {!isAdPage && (
+        <Navbar
+          setCurrentView={goToView}
+          settings={settings}
+          onStartDiagnostic={scrollToDiagnostic}
+          hasPublishedPosts={sitePosts.some((post) => post.isPublished)}
+        />
+      )}
 
       <main className="flex-grow">
         {route.name === 'home' && (
@@ -259,6 +264,10 @@ export function App() {
           </>
         )}
 
+        {isAdPage && (
+          <DentistasPage settings={settings} onOpenPrivacy={() => go({ name: 'privacidade' })} />
+        )}
+
         {isBlogView && (
           <BlogModule
             posts={sitePosts}
@@ -311,14 +320,16 @@ export function App() {
         )}
       </main>
 
-      <Footer
-        settings={settings}
-        setCurrentView={goToView}
-        onNavigateHome={goHomeAndScrollTo}
-      />
+      {!isAdPage && (
+        <Footer
+          settings={settings}
+          setCurrentView={goToView}
+          onNavigateHome={goHomeAndScrollTo}
+        />
+      )}
 
       {/* Botão fixo de WhatsApp no mobile — canal onde o cliente já vive */}
-      {route.name !== 'admin' && !consentimentoPendente && (
+      {route.name !== 'admin' && !isAdPage && !consentimentoPendente && (
         <StickyWhatsApp settings={settings} onStartDiagnostic={scrollToDiagnostic} />
       )}
 
