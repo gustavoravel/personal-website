@@ -1,5 +1,6 @@
 /**
- * Pixel da Meta (Facebook/Instagram) — só o código base, com PageView.
+ * Pixel da Meta (Facebook/Instagram) — PageView em todas as páginas e
+ * `Contact` no botão de WhatsApp das páginas de anúncio.
  *
  * Segue o mesmo padrão do Google Analytics (ver `analytics.ts`): em vez da tag
  * solta no index.html, o script só é carregado depois do "aceitar", e o
@@ -87,7 +88,7 @@ export function initMetaPixel(): void {
   // isto, só a primeira página de cada visita seria contada. A repetição do
   // mesmo caminho quem barra é o `trackMetaPageView`.
   fbq.allowDuplicatePageViews = true;
-  // Só PageView: desliga a captura automática de cliques em botões e de dados
+  // Só os eventos que nós disparamos: desliga a captura automática de cliques em botões e de dados
   // da página, que a Meta liga por padrão. É o que a política promete.
   fbq('set', 'autoConfig', false, META_PIXEL_ID);
   fbq('init', META_PIXEL_ID);
@@ -102,4 +103,15 @@ export function trackMetaPageView(path: string): void {
   if (!initialized || getConsent() !== 'aceito' || path === ultimoCaminho) return;
   ultimoCaminho = path;
   window.fbq?.('track', 'PageView');
+}
+
+/**
+ * Conversão dos anúncios: clique no botão que abre o WhatsApp.
+ *
+ * É `Contact`, e não `Lead`, porque o clique não garante que a mensagem foi
+ * enviada. `pagina` separa os públicos no Gerenciador de Eventos.
+ */
+export function trackMetaContact(pagina: string): void {
+  if (!initialized || getConsent() !== 'aceito') return;
+  window.fbq?.('track', 'Contact', { content_name: pagina });
 }
