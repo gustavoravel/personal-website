@@ -12,6 +12,7 @@ import {
 import { escapeHtml, inlineToHtml, sanitizeHref, sanitizeSrc } from './markdown';
 import { formatDate, postBlocks, publishedPosts, relatedPosts } from './post';
 import { DentistasPage } from '../components/DentistasPage';
+import { metaPixelHeadHtml } from './metaPixel';
 import { INITIAL_SETTINGS } from '../services/store';
 import {
   blogListHead,
@@ -331,7 +332,7 @@ export function buildStaticPages(posts: BlogPost[]): StaticPage[] {
       // Destino dos anúncios. Sai do próprio componente React, para o texto
       // não existir em dois lugares.
       path: 'dentistas/index.html',
-      head: renderHead(dentistasHead()),
+      head: `${renderHead(dentistasHead())}\n    ${metaPixelHeadHtml()}`,
       body: renderToStaticMarkup(
         createElement(DentistasPage, { settings: INITIAL_SETTINGS, onOpenPrivacy: () => {} })
       ),

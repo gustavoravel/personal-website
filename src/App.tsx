@@ -151,6 +151,8 @@ export function App() {
   useEffect(() => {
     const path = window.location.pathname + window.location.search + window.location.hash;
     trackPageView(path, document.title);
+    // Repetido aqui porque /dentistas mede sem o aviso: entrar nela já inicia.
+    initMetaPixel();
     trackMetaPageView(path);
   }, [route]);
 
@@ -333,8 +335,9 @@ export function App() {
         <StickyWhatsApp settings={settings} onStartDiagnostic={scrollToDiagnostic} />
       )}
 
-      {/* Aviso de medição de acesso. Fora do /admin, que é só meu. */}
-      {route.name !== 'admin' && (
+      {/* Aviso de medição de acesso. Fora do /admin, que é só meu, e da página
+          de anúncio, que informa e permite recusar no próprio rodapé. */}
+      {route.name !== 'admin' && !isAdPage && (
         <CookieConsent onOpenPrivacy={() => go({ name: 'privacidade' })} />
       )}
     </div>

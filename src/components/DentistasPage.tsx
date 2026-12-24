@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Armchair,
   BellRing,
@@ -14,6 +14,7 @@ import {
 import type { SiteSettings } from '../types';
 import { applyHead, dentistasHead } from '../lib/seo';
 import { trackWhatsAppClick } from '../lib/analytics';
+import { getConsent, setConsent } from '../lib/consent';
 import { trackMetaContact } from '../lib/metaPixel';
 import { hasWhatsApp, whatsAppUrl } from '../lib/contact';
 import { WhatsAppIcon } from './icons/WhatsAppIcon';
@@ -151,6 +152,39 @@ const Balao: React.FC<{ de: 'paciente' | 'consultorio'; children: React.ReactNod
     {children}
   </p>
 );
+
+/**
+ * No lugar do aviso de cookies, que nesta página não aparece: diz o que é
+ * registrado e deixa recusar com um toque.
+ */
+const AvisoDoPixel: React.FC = () => {
+  const [recusado, setRecusado] = useState(false);
+
+  useEffect(() => {
+    setRecusado(getConsent() === 'recusado');
+  }, []);
+
+  if (recusado) {
+    return <p role="status">Certo. As suas visitas não são registradas neste navegador.</p>;
+  }
+
+  return (
+    <p>
+      Esta página usa uma ferramenta do Facebook e do Instagram (Pixel da Meta), que registra a sua
+      visita para eu medir e mostrar os meus anúncios por lá.{' '}
+      <button
+        type="button"
+        onClick={() => {
+          setConsent('recusado');
+          setRecusado(true);
+        }}
+        className="text-primary underline hover:no-underline"
+      >
+        Não quero que registre
+      </button>
+    </p>
+  );
+};
 
 export const DentistasPage: React.FC<DentistasPageProps> = ({ settings, onOpenPrivacy }) => {
   useEffect(() => {
@@ -297,7 +331,9 @@ export const DentistasPage: React.FC<DentistasPageProps> = ({ settings, onOpenPr
       </section>
 
       <footer className="border-t border-outline-variant px-gutter py-8">
-        <div className="mx-auto flex max-w-[1100px] flex-col gap-3 text-base text-on-surface-variant sm:flex-row sm:justify-between">
+        <div className="mx-auto max-w-[1100px] space-y-5 text-base text-on-surface-variant">
+          <AvisoDoPixel />
+          <div className="flex flex-col gap-3 sm:flex-row sm:justify-between">
           <p>Gustavo Ravel · Tecnologia Sem Complicação · @ravel.tech</p>
           <a
             href="/privacidade"
@@ -310,6 +346,7 @@ export const DentistasPage: React.FC<DentistasPageProps> = ({ settings, onOpenPr
           >
             Política de Privacidade
           </a>
+          </div>
         </div>
       </footer>
     </div>

@@ -45,7 +45,7 @@ export function initAnalytics(): void {
       // gtag respeita e limpamos o que ficou gravado.
       (window as unknown as Record<string, unknown>)[`ga-disable-${GA_MEASUREMENT_ID}`] = true;
     }
-    limparCookiesDeMedicao();
+    limparCookiesDeMedicao('google');
     return;
   }
 
