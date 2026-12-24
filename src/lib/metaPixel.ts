@@ -6,12 +6,14 @@
  * solta no index.html, o script só é carregado depois do "aceitar", e o
  * PageView é disparado por nós a cada troca de rota.
  *
- * O <noscript><img></noscript> do código da Meta ficou de fora de propósito:
- * ele dispararia sem consentimento, e sem JavaScript o site nem abre.
+ * Exceção: nas `PAGINAS_SEM_AVISO` o Pixel carrega sem esperar resposta, e o
+ * código base vai escrito no HTML (`metaPixelHeadHtml`), porque as verificações
+ * da Meta leem a página sem clicar em aviso nenhum. Quem recusar pelo rodapé,
+ * ou já tiver recusado em outra página, continua fora.
  *
  * Sem VITE_META_PIXEL_ID no .env, tudo isto vira no-op.
  */
-import { getConsent, limparCookiesDeMedicao } from './consent';
+import { getConsent, limparCookiesDeMedicao, STORAGE_KEY } from './consent';
 
 export const META_PIXEL_ID: string = (import.meta.env.VITE_META_PIXEL_ID || '').trim();
 
@@ -33,7 +35,51 @@ declare global {
   interface Window {
     fbq?: Fbq;
     _fbq?: Fbq;
+    /** Ligado pelo código que vai no HTML: Pixel iniciado e PageView já enviado. */
+    __pixelNoHtml?: boolean;
   }
+}
+
+const PAGINAS_SEM_AVISO = ['/dentistas'];
+
+function podeMedir(): boolean {
+  const consentimento = getConsent();
+  if (consentimento !== 'pendente') return consentimento === 'aceito';
+  return PAGINAS_SEM_AVISO.includes(window.location.pathname.replace(/\/+$/, ''));
+}
+
+function caminhoAtual(): string {
+  return window.location.pathname + window.location.search + window.location.hash;
+}
+
+/**
+ * Código base da Meta para o <head> estático das páginas sem aviso (usado só no
+ * build). As opções são as mesmas de `initMetaPixel`; ao mudar uma, mude a outra.
+ */
+export function metaPixelHeadHtml(): string {
+  if (!isEnabled) return '';
+  return `<!-- Facebook Pixel Code -->
+    <script>
+    (function(){
+    try{if(localStorage.getItem('${STORAGE_KEY}')==='recusado')return}catch(e){}
+    !function(f,b,e,v,n,t,s)
+    {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+    n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+    if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+    n.queue=[];t=b.createElement(e);t.async=!0;
+    t.src=v;s=b.getElementsByTagName(e)[0];
+    s.parentNode.insertBefore(t,s)}(window,document,'script',
+    'https://connect.facebook.net/en_US/fbevents.js');
+    fbq.disablePushState=true;
+    fbq.allowDuplicatePageViews=true;
+    fbq('set','autoConfig',false,'${META_PIXEL_ID}');
+    fbq('init','${META_PIXEL_ID}');
+    fbq('track','PageView');
+    window.__pixelNoHtml=true;
+    })();
+    </script>
+    <noscript><img height="1" width="1" style="display:none" alt="" src="https://www.facebook.com/tr?id=${META_PIXEL_ID}&amp;ev=PageView&amp;noscript=1"/></noscript>
+    <!-- End Facebook Pixel Code -->`;
 }
 
 let initialized = false;
@@ -63,20 +109,29 @@ function carregarScript(): Fbq {
 }
 
 /**
- * Inicializa o Pixel **somente com consentimento**. Idempotente: chame de novo
- * quando o consentimento mudar.
+ * Inicializa o Pixel com consentimento, ou sem ele nas `PAGINAS_SEM_AVISO`.
+ * Idempotente: chame de novo quando o consentimento ou a página mudar.
  */
 export function initMetaPixel(): void {
   if (!isEnabled) return;
 
-  if (getConsent() !== 'aceito') {
+  // O código do HTML já iniciou e contou esta página: só assume o controle.
+  if (window.__pixelNoHtml && !initialized) {
+    initialized = true;
+    ultimoCaminho = caminhoAtual();
+  }
+
+  if (getConsent() === 'recusado') {
     if (initialized) window.fbq?.('consent', 'revoke');
-    limparCookiesDeMedicao();
+    limparCookiesDeMedicao('meta');
     return;
   }
 
+  if (!podeMedir()) return;
+
   if (initialized) {
     window.fbq?.('consent', 'grant');
+    trackMetaPageView(caminhoAtual());
     return;
   }
 
@@ -95,12 +150,12 @@ export function initMetaPixel(): void {
   initialized = true;
 
   // Quem aceita no aviso já está na página: conta essa visita na hora.
-  trackMetaPageView(window.location.pathname + window.location.search + window.location.hash);
+  trackMetaPageView(caminhoAtual());
 }
 
 /** Chamado a cada troca de rota. Ignora repetição do mesmo caminho. */
 export function trackMetaPageView(path: string): void {
-  if (!initialized || getConsent() !== 'aceito' || path === ultimoCaminho) return;
+  if (!initialized || !podeMedir() || path === ultimoCaminho) return;
   ultimoCaminho = path;
   window.fbq?.('track', 'PageView');
 }
@@ -112,6 +167,6 @@ export function trackMetaPageView(path: string): void {
  * enviada. `pagina` separa os públicos no Gerenciador de Eventos.
  */
 export function trackMetaContact(pagina: string): void {
-  if (!initialized || getConsent() !== 'aceito') return;
+  if (!initialized || !podeMedir()) return;
   window.fbq?.('track', 'Contact', { content_name: pagina });
 }

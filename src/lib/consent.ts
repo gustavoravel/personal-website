@@ -6,6 +6,11 @@
  * não depende de interpretação. Então a regra aqui é simples: **nada é
  * carregado antes do "aceitar"**.
  *
+ * Exceção, por decisão do Gustavo em 24/12/2026: em /dentistas (página dos
+ * anúncios) não há aviso e o Pixel da Meta carrega direto, com a informação e
+ * a opção de recusar no rodapé. Ver `metaPixel.ts`. O Google Analytics não
+ * entra na exceção.
+ *
  * Isso também honra o que a política de privacidade promete ao visitante.
  *
  * Guardado em localStorage e não em cookie: a escolha é por navegador, não
@@ -18,7 +23,7 @@
  * autorizou só o Google Analytics, então o aviso volta a aparecer — como a
  * política de privacidade promete. Suba a versão a cada ferramenta nova.
  */
-const STORAGE_KEY = 'gr_consentimento_medicao_v2';
+export const STORAGE_KEY = 'gr_consentimento_medicao_v2';
 
 export type ConsentState = 'aceito' | 'recusado' | 'pendente';
 
@@ -62,7 +67,8 @@ function notificar(state: ConsentState): void {
  * Necessário para o caso de quem aceitou e depois recusou: sem isto o `_ga`
  * continuaria no navegador, e "recusar" não teria efeito prático nenhum.
  */
-export function limparCookiesDeMedicao(): void {
+export function limparCookiesDeMedicao(ferramenta: 'google' | 'meta'): void {
+  const padrao = ferramenta === 'google' ? /^(_ga|_gid|_gat|_gcl)/ : /^(_fbp|_fbc)/;
   if (typeof document === 'undefined') return;
 
   const dominio = window.location.hostname;
@@ -70,7 +76,7 @@ export function limparCookiesDeMedicao(): void {
 
   document.cookie.split(';').forEach((entrada) => {
     const nome = entrada.split('=')[0]?.trim();
-    if (!nome || !/^(_ga|_gid|_gat|_gcl|_fbp|_fbc)/.test(nome)) return;
+    if (!nome || !padrao.test(nome)) return;
 
     [dominio, `.${dominio}`, dominioRaiz, `.${dominioRaiz}`, ''].forEach((escopo) => {
       document.cookie =
