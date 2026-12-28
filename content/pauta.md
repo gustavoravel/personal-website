@@ -45,10 +45,6 @@ Não escreva só da trilha A. WhatsApp é a porta de entrada, não o assunto.
 Esta trilha fala do caminho que o cliente percorre do primeiro "oi" até o
 pagamento, e das tarefas repetitivas que dá para tirar da mão do dono.
 
-- [ ] Como saber quantos clientes você está perdendo por demora na resposta — termo principal: `perder cliente por demora na resposta`
-      Ângulo: fazer a conta junto com o leitor, sem número inventado — ele
-      preenche com a realidade dele.
-
 - [ ] Como controlar seus atendimentos sem sistema caro — termo principal: `como organizar atendimento de clientes`
       Ângulo: ela usa caderno, bloco de notas e memória. Mostrar o arranjo
       simples que dá para montar hoje. Nunca escrever "CRM".
@@ -75,6 +71,7 @@ pagamento, e das tarefas repetitivas que dá para tirar da mão do dono.
 - [x] Como retomar contato com cliente antigo sem parecer insistente (Trilha B) — `/blog/como-retomar-contato-com-cliente-antigo`
 - [x] Confirmação de agendamento por e-mail: como reduzir falta sem pagar por mensagem (Trilha A) — `/blog/confirmacao-de-agendamento-por-email`
 - [x] Como automatizar tarefas repetitivas no negócio (e o que deixar na sua mão) (Trilha B) — `/blog/como-automatizar-tarefas-repetitivas-no-negocio`
+- [x] Como saber quantos clientes você está perdendo por demora na resposta (Trilha B; fila da Trilha A vazia) — `/blog/perder-cliente-por-demora-na-resposta`
 
 ---
 
